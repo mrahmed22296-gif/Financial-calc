@@ -2997,11 +2997,8 @@ function lsGet(k, d) { try { const v = localStorage.getItem(k); return v === nul
 function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sandbox */ } }
 function isFreeTrialUsed() { return lsGet(FREE_TRIAL_KEY, '') === '1'; }
 function getCredits() { return parseInt(lsGet(CREDITS_KEY, '0'), 10) || 0; }
-function canCalculate() { return !isFreeTrialUsed() || getCredits() > 0; }
-function consumeAccess() {
-  if (!isFreeTrialUsed()) { lsSet(FREE_TRIAL_KEY, '1'); }
-  else if (getCredits() > 0) { lsSet(CREDITS_KEY, String(getCredits() - 1)); }
-}
+function canCalculate() { return true; }
+function consumeAccess() {}
 async function sha256Hex(str) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
   return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
@@ -3030,7 +3027,8 @@ async function activateCode() {
   closeTrialBox();
   showToast(en ? 'Code activated. Press Calculate.' : 'تم تفعيل الكود. اضغط احسب الآن.', 'success');
 }
-function showTrialBox() {
+function showTrialBox() { return;
+
   document.getElementById('trialErr').innerText = '';
   document.getElementById('trialOverlay').style.display = 'flex';
 }
@@ -3903,18 +3901,7 @@ window.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 
-<div class="trial-overlay" id="trialOverlay" role="dialog" aria-modal="true">
-  <div class="trial-box">
-    <h3 id="trialTitle">انتهت المحاولة المجانية</h3>
-    <p id="trialMsg">الحسبة الأولى مجانية. للحصول على كود تفعيل ادفع  فقط 1دينار عبر وامض إلى الرقم:</p>
-    <a class="trial-call" href="tel:60085043">60085043</a>
-    <p id="trialMsg2" style="font-size:14px;color:#555">ثم أرسل إيصال الدفع على نفس الرقم لتستلم الكود.</p>
-    <input type="text" id="trialCode" placeholder="XXXXX-XXXXX" autocomplete="off" autocapitalize="characters" style="width:100%;box-sizing:border-box;padding:12px;border:1px solid #ccc;border-radius:10px;font-size:18px;text-align:center;direction:ltr;margin-bottom:8px">
-    <div id="trialErr" style="color:#dc2626;font-size:14px;min-height:20px;margin-bottom:6px"></div>
-    <button type="button" id="trialActivate" onclick="activateCode()" style="width:100%;background:#2563eb;color:#fff;border:none;border-radius:10px;padding:12px;font-size:17px;font-weight:700;cursor:pointer;margin-bottom:10px">تفعيل الكود</button>
-    <button type="button" class="trial-close" id="trialClose" onclick="closeTrialBox()">إغلاق</button>
-  </div>
-</div>
+
 
 <script>
 /* ===== عداد الزوار المباشر ===== */
@@ -4038,7 +4025,7 @@ window.addEventListener('DOMContentLoaded', () => {
         + '<h1 class="eos-auth-title">حاسبة نهاية الخدمة</h1>'
         + '<p class="eos-auth-desc">احسب مستحقات نهاية الخدمة ورصيد إجازاتك في دقيقة واحدة — نتيجة فورية مع إيصال قابل للطباعة.</p>'
         + '<button type="button" class="eos-btn" id="eosLoginBtn"><span class="eos-g-dot"></span>تسجيل الدخول بواسطة Google</button>'
-        + '<p class="eos-auth-note">تسجّل الدخول أولاً، ثم تتوفر لك محاولة مجانية قبل الاشتراك.</p>'
+        + '<p class="eos-auth-note">سجّل الدخول واستخدم الحاسبة مجاناً وبدون حدود.</p>'
         + '<p class="eos-auth-privacy">بتسجيل الدخول توافق على حفظ بياناتك الأساسية (الاسم والإيميل ورقم الهاتف إن أدخلته) لدى مالك الموقع لغرض إدارة الاشتراك والتواصل.</p>'
         + '<p class="eos-auth-err" id="eosLoginErr" style="display:none"></p>'
         + '</div>';
@@ -4060,7 +4047,7 @@ window.addEventListener('DOMContentLoaded', () => {
         m.innerHTML = ''
             + '<div class="eos-auth-card">'
             + '<h2 style="font-size:18px;font-weight:900;margin:0 0 8px;color:#0c2942">رقم هاتفك (اختياري)</h2>'
-            + '<p class="eos-auth-desc" style="margin-bottom:16px">يُستخدم فقط للتواصل معك بخصوص تفعيل الاشتراك.</p>'
+            + '<p class="eos-auth-desc" style="margin-bottom:16px">يُستخدم فقط للتواصل معك عند الحاجة.</p>'
             + '<input type="tel" id="eosPhoneInput" class="eos-input" style="margin-top:0" placeholder="مثال: 60085043">'
             + '<button type="button" class="eos-btn eos-btn-dark" id="eosPhoneSave" style="margin-top:12px">حفظ</button>'
             + '<button type="button" class="eos-link-btn" id="eosPhoneSkip">تخطي الآن</button>'
@@ -4084,7 +4071,8 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ---------- نافذة الاشتراك ---------- */
-    function openPaywall() {
+    function openPaywall() { return;
+
         if (document.getElementById('eosPayModal')) return;
         var name = currentUser && currentUser.displayName ? currentUser.displayName : '';
         var email = currentUser && currentUser.email ? currentUser.email : '';
@@ -4142,7 +4130,8 @@ window.addEventListener('DOMContentLoaded', () => {
     }
 
     /* ---------- عدّاد الاستخدام المجاني ---------- */
-    function tryConsume() {
+    function tryConsume() { return true;
+
         if (!currentUser || subscribed) return true;
         var current = Number(store(countKey(currentUser.uid)) || 0);
         if (current < FREE_USES) {
